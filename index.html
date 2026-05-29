@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Answer Blocks</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f1a;--card:#16162a;--card2:#1e1e35;--border:#2a2a4a;
+  --accent:#6366f1;--a:#6366f1;--b:#06b6d4;--c:#f59e0b;--d:#ec4899;
+  --green:#22c55e;--red:#ef4444;--txt:#e8e8f8;--muted:#6b6b9a;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);min-height:100vh;color:var(--txt);padding:14px}
+.page{max-width:480px;margin:0 auto}
+
+/* TIMER CARD */
+.timer-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin-bottom:14px;display:flex;flex-direction:column;align-items:center}
+.tc-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:14px}
+.tc-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.set-row{display:flex;align-items:center;gap:5px}
+.set-row input{width:48px;padding:5px 6px;border-radius:8px;border:1.5px solid var(--border);background:var(--bg);color:var(--txt);font-family:inherit;font-size:13px;font-weight:700;text-align:center;outline:none}
+.set-row input:focus{border-color:var(--accent)}
+.set-row span{font-size:11px;color:var(--muted)}
+.set-btn{padding:5px 11px;border-radius:8px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* RING */
+.ring-wrap{position:relative;width:120px;height:120px;margin-bottom:14px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.rb{fill:none;stroke:var(--border);stroke-width:7}
+.rf{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .95s linear,stroke .35s}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.ring-time{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;transition:color .35s}
+.ring-sub{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+
+/* CONTROLS */
+.ctrl-row{display:flex;gap:8px;width:100%}
+.ctrl-btn{flex:1;padding:10px;border-radius:11px;border:none;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.play-btn{background:var(--accent);color:#fff}
+.play-btn:hover{background:#818cf8}
+.reset-btn{background:var(--card2);color:var(--muted);border:1.5px solid var(--border)}
+.reset-btn:hover{color:var(--txt)}
+.alarm-glow{animation:glow .55s ease infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 #ef444400}to{box-shadow:0 0 28px #ef444466}}
+
+/* STATUS */
+.status-bar{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.stat-pill{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700}
+.sp-total{background:var(--card);border:1px solid var(--border);color:var(--muted)}
+.sp-right{background:#0d2a1a;color:var(--green);border:1px solid #1a5a30}
+.sp-wrong{background:#2a0d0d;color:var(--red);border:1px solid #5a1a1a}
+.sp-blank{background:var(--card);color:var(--muted);border:1px solid var(--border)}
+
+/* BLOCKS HEADER */
+.blocks-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.bh-left{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+
+/* BULK ADD CONTROLS */
+.bulk-wrap {display:flex;align-items:center;gap:6px;}
+.bulk-input {width:50px;padding:7px;border-radius:10px;border:1.5px solid var(--border);background:var(--card2);color:var(--txt);font-family:inherit;font-size:13px;font-weight:700;text-align:center;outline:none;}
+.bulk-input:focus {border-color:var(--accent);}
+
+.add-btn{display:flex;align-items:center;gap:5px;padding:7px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.add-btn:hover{background:#818cf8;transform:translateY(-1px)}
+.clear-btn{padding:7px 12px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.clear-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* BLOCK */
+.block{background:var(--card);border:1.5px solid var(--border);border-radius:15px;padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:9px;animation:slideIn .2s ease;transition:border-color .2s,background .2s}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.block.b-right{border-color:var(--green);background:#0a2218}
+.block.b-wrong{border-color:var(--red);background:#220a0a}
+
+.block-num{width:26px;height:26px;border-radius:7px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--muted);flex-shrink:0;transition:all .2s}
+.block.b-right .block-num{background:#0d3a20;color:var(--green)}
+.block.b-wrong .block-num{background:#3a0d0d;color:var(--red)}
+
+/* ABCD CHIPS */
+.abcd{display:flex;gap:5px;flex:1}
+.opt-chip{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--border);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;color:var(--muted);user-select:none}
+.opt-chip:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.opt-chip.sel-a{background:#1e1e50;border-color:var(--a);color:var(--a);box-shadow:0 0 12px #6366f130}
+.opt-chip.sel-b{background:#092535;border-color:var(--b);color:var(--b);box-shadow:0 0 12px #06b6d430}
+.opt-chip.sel-c{background:#2a1e08;border-color:var(--c);color:var(--c);box-shadow:0 0 12px #f59e0b30}
+.opt-chip.sel-d{background:#2a0d1e;border-color:var(--d);color:var(--d);box-shadow:0 0 12px #ec489930}
+
+/* RIGHT / WRONG */
+.rw-wrap{display:flex;gap:4px;flex-shrink:0}
+.rw-btn{width:34px;height:40px;border-radius:9px;border:1.5px solid var(--border);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;cursor:pointer;transition:all .15s;color:var(--muted)}
+.rw-btn:hover{transform:scale(1.08)}
+.rw-right.active,.rw-right:hover{background:#0d3a20;border-color:var(--green);color:var(--green)}
+.rw-wrong.active,.rw-wrong:hover{background:#3a0d0d;border-color:var(--red);color:var(--red)}
+
+/* DEL */
+.del-block{width:26px;height:40px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-size:13px;cursor:pointer;flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.del-block:hover{background:#3a0d0d;color:var(--red)}
+
+/* EMPTY */
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty div{font-size:34px;margin-bottom:8px}
+.empty p{font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="timer-card" id="timer-card">
+  <div class="tc-top">
+    <span class="tc-title">⏱ Timer</span>
+    <div class="set-row">
+      <input type="number" id="set-min" value="0" min="0" max="99"/>
+      <span>min</span>
+      <input type="number" id="set-sec" value="30" min="0" max="59"/>
+      <span>sec</span>
+      <button class="set-btn" onclick="setTimer()">Set</button>
+    </div>
+  </div>
+  <div class="ring-wrap">
+    <svg width="120" height="120" viewBox="0 0 120 120">
+      <circle class="rb" cx="60" cy="60" r="52"/>
+      <circle class="rf" id="ring-fg" cx="60" cy="60" r="52" stroke="#6366f1" stroke-dasharray="326.7" stroke-dashoffset="0"/>
+    </svg>
+    <div class="ring-center">
+      <div class="ring-time" id="ring-time">0:30</div>
+      <div class="ring-sub" id="ring-sub">Taiyar</div>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <button class="ctrl-btn play-btn" id="play-btn" onclick="toggleTimer()">▶ Shuru</button>
+    <button class="ctrl-btn reset-btn" onclick="resetTimer()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="status-bar">
+  <div class="stat-pill sp-total">📋 <span id="s-total">0</span> Blocks</div>
+  <div class="stat-pill sp-right">✓ <span id="s-right">0</span> Sahi</div>
+  <div class="stat-pill sp-wrong">✕ <span id="s-wrong">0</span> Galat</div>
+  <div class="stat-pill sp-blank">— <span id="s-blank">0</span> Baki</div>
+</div>
+
+<div class="blocks-header">
+  <span class="bh-left">Answer Blocks</span>
+  <div class="bulk-wrap">
+    <input type="number" id="bulk-count" class="bulk-input" value="10" min="1" max="200" title="Number of blocks"/>
+    <button class="add-btn" onclick="addMultiple()">➕ Add</button>
+    <button class="clear-btn" onclick="clearAll()">🗑 Clear</button>
+  </div>
+</div>
+
+<div id="blocks-wrap">
+  <div class="empty" id="empty-msg">
+    <div>📋</div>
+    <p>Number set karo aur + Add dabao<br/>A B C D select karo<br/>✓ ✕ se mark karo</p>
+  </div>
+</div>
+
+</div>
+<script>
+// ═══ TIMER ═══
+const CIRC=326.7;
+let totalSec=30,leftSec=30,running=false,iv=null;
+
+function fmt(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+
+function setTimer(){
+  if(running)return;
+  const m=parseInt(document.getElementById('set-min').value)||0;
+  const s=parseInt(document.getElementById('set-sec').value)||0;
+  totalSec=Math.max(1,m*60+s);leftSec=totalSec;
+  document.getElementById('ring-sub').textContent='Taiyar';
+  document.getElementById('timer-card').classList.remove('alarm-glow');
+  updateRing();
+}
+
+function toggleTimer(){
+  if(leftSec<=0){resetTimer();return}
+  running=!running;
+  const btn=document.getElementById('play-btn');
+  if(running){
+    btn.textContent='⏸ Ruko';
+    document.getElementById('ring-sub').textContent='Chal raha…';
+    iv=setInterval(tick,1000);
+  }else{
+    btn.textContent='▶ Shuru';
+    document.getElementById('ring-sub').textContent='Ruka';
+    clearInterval(iv);
+  }
+}
+
+function tick(){
+  leftSec--;updateRing();
+  if(leftSec<=0){
+    clearInterval(iv);running=false;
+    document.getElementById('play-btn').textContent='↺ Dobara';
+    document.getElementById('ring-sub').textContent='Khatam! ⚡';
+    document.getElementById('timer-card').classList.add('alarm-glow');
+    if(navigator.vibrate)navigator.vibrate([300,100,300]);
+  }
+}
+
+function resetTimer(){
+  clearInterval(iv);running=false;leftSec=totalSec;
+  document.getElementById('play-btn').textContent='▶ Shuru';
+  document.getElementById('ring-sub').textContent='Taiyar';
+  document.getElementById('timer-card').classList.remove('alarm-glow');
+  updateRing();
+}
+
+function updateRing(){
+  const pct=totalSec>0?leftSec/totalSec:0;
+  const offset=CIRC*(1-pct);
+  const fg=document.getElementById('ring-fg');
+  const col=leftSec<=5?'#ef4444':leftSec<=totalSec*.3?'#f59e0b':'#6366f1';
+  fg.style.strokeDashoffset=offset;fg.style.stroke=col;
+  const rt=document.getElementById('ring-time');
+  rt.textContent=fmt(leftSec);rt.style.color=col;
+}
+
+// ═══ BLOCKS ═══
+let bc=0;const st={};
+
+// Naya Bulk Add function
+function addMultiple() {
+  const count = parseInt(document.getElementById('bulk-count').value) || 1;
+  for (let i = 0; i < count; i++) {
+    addBlock();
+  }
+}
+
+function addBlock(){
+  bc++;const id='b'+bc;st[id]={sel:null,status:null};
+  document.getElementById('empty-msg')?.remove();
+  const d=document.createElement('div');
+  d.className='block';d.id=id;
+  d.innerHTML=`
+    <div class="block-num" id="n${id}">${Object.keys(st).length}</div>
+    <div class="abcd">
+      <div class="opt-chip" id="${id}a" onclick="pick('${id}','a')">A</div>
+      <div class="opt-chip" id="${id}b" onclick="pick('${id}','b')">B</div>
+      <div class="opt-chip" id="${id}c" onclick="pick('${id}','c')">C</div>
+      <div class="opt-chip" id="${id}d" onclick="pick('${id}','d')">D</div>
+    </div>
+    <div class="rw-wrap">
+      <button class="rw-btn rw-right" id="rr${id}" onclick="setStatus('${id}','right')">✓</button>
+      <button class="rw-btn rw-wrong" id="rx${id}" onclick="setStatus('${id}','wrong')">✕</button>
+    </div>
+    <button class="del-block" onclick="del('${id}')">✕</button>`;
+  document.getElementById('blocks-wrap').appendChild(d);
+  updateStats();
+}
+
+function pick(id,opt){
+  st[id].sel=st[id].sel===opt?null:opt;
+  render(id);updateStats();
+}
+
+function setStatus(id,s){
+  st[id].status=st[id].status===s?null:s;
+  render(id);updateStats();
+}
+
+function render(id){
+  const{sel,status}=st[id];
+  const blk=document.getElementById(id);
+  ['a','b','c','d'].forEach(k=>{
+    document.getElementById(id+k).className='opt-chip'+(sel===k?` sel-${k}`:'');
+  });
+  blk.className='block'+(status==='right'?' b-right':status==='wrong'?' b-wrong':'');
+  document.getElementById('rr'+id).className='rw-btn rw-right'+(status==='right'?' active':'');
+  document.getElementById('rx'+id).className='rw-btn rw-wrong'+(status==='wrong'?' active':'');
+}
+
+function del(id){
+  document.getElementById(id)?.remove();
+  delete st[id];
+  if(!document.querySelector('.block')){
+    const e=document.createElement('div');e.className='empty';e.id='empty-msg';
+    e.innerHTML='<div>📋</div><p>Number set karo aur + Add dabao<br/>A B C D select karo<br/>✓ ✕ se mark karo</p>';
+    document.getElementById('blocks-wrap').appendChild(e);
+  }
+  renumber();updateStats();
+}
+
+function renumber(){
+  document.querySelectorAll('.block').forEach((b,i)=>{
+    const n=b.querySelector('[id^="n"]');if(n)n.textContent=i+1;
+  });
+}
+
+function clearAll(){
+  document.getElementById('blocks-wrap').innerHTML='<div class="empty" id="empty-msg"><div>📋</div><p>Number set karo aur + Add dabao<br/>A B C D select karo<br/>✓ ✕ se mark karo</p></div>';
+  Object.keys(st).forEach(k=>delete st[k]);bc=0;updateStats();
+}
+
+function updateStats(){
+  const all=Object.values(st);
+  document.getElementById('s-total').textContent=all.length;
+  document.getElementById('s-right').textContent=all.filter(s=>s.status==='right').length;
+  document.getElementById('s-wrong').textContent=all.filter(s=>s.status==='wrong').length;
+  document.getElementById('s-blank').textContent=all.filter(s=>!s.status).length;
+}
+
+updateRing();
+</script>
+</body>
+</html>
